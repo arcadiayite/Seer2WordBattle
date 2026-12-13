@@ -432,7 +432,7 @@ const DEFAULT_ART={
  '舒尔':'assets/npc/314.gif',
  '钓鱼大师':'assets/npc/313.gif',
  '汪总管':'assets/npc/43.gif',
- '神爪集团老板':'assets/npc/56.gif',
+ '神爪集团老板':'assets/npc/56.gif?v=2',
  '费德提克':'assets/pet/189.webp',
  '葛蕾芬':'assets/pet/168.gif?v=2',
  '恶灵兽':'assets/pet/918.gif?v=2',
@@ -464,7 +464,7 @@ function preloadCurrent(){
 }
 
 foes.unshift('费德提克')
-lines.unshift(['拼出我的名字吧！','时间快到了！'])
+lines.unshift(['动态清零！','乌鸦……讨厌'])
 const party=['巴蒂','多罗','我'], roster=[...party,...foes]
 function badge(id){
  const el=$(id),c=el.getContext('2d'),j=id==='enemy'?Math.max(0,boss-1)+3:['mage','scout','hero'].indexOf(id)
