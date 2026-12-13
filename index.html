@@ -34,7 +34,7 @@ dialog.compact{padding:24px 18px 29px;width:min(355px,92vw)}dialog.compact h2{co
 #skin-sky{inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
 #skin-hero,#skin-mage{width:20%;height:65%;bottom:15%;left:16%}
 #skin-mage{left:2%;height:59%;bottom:18%}
-#skin-enemy{height:69%;width:26%;bottom:12%;right:6%}
+#skin-enemy{height:78%;width:32%;bottom:6%;right:2%}
 #hero,#mage{transform-origin:bottom;animation:breath 2.6s ease-in-out infinite}
 #mage{animation-delay:-1.25s}
 @keyframes breath{50%{transform:scaleY(.965) translateY(1px)}}
@@ -75,7 +75,7 @@ main{margin:5px auto}header{margin-bottom:6px}#battle{aspect-ratio:2.05}#tiles{g
 #scout{animation:float 2.4s ease-in-out infinite}
 #crew{position:absolute;bottom:4%;left:1.5%;width:39%;display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}
 #crew b{font-size:clamp(10px,1.6vw,14px);background:#101f44e6;border:1px solid #a4e7ff99;border-radius:16px;min-width:3.4em;text-align:center;padding:1px 5px}
-#battle #skin-enemy{height:58%;bottom:9%}
+#battle #skin-enemy{height:78%;bottom:6%}
 #battle #speech{right:30%;max-width:28%;font-size:clamp(10px,1.6vw,14px)}
 #battle .hud>div:last-child .row{gap:1px;white-space:nowrap}
 @media(max-width:650px){#battle :is(#mage,#scout,#hero,#skin-hero,#skin-scout,#skin-mage){width:16%;height:36%;bottom:19%}#battle :is(#scout,#skin-scout){left:15%}#battle :is(#hero,#skin-hero){left:29%}#crew{width:42%}#battle #speech{top:30%}#boss{font-size:10px}}
@@ -230,7 +230,7 @@ function installLanguage(){
 
 </script><script>
 const $=id=>document.getElementById(id),url='https://arcadiayite.github.io/Seer2WordBattle/',qr=new Image();qr.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUgAAAFIAQAAAAAab1qeAAACRElEQVR4nO1b227sMAicQf3/X+aImzenT06kKqaFB2+yGWnxdAwYp1RsmuwCMcgdky2U2SB3TLZQZoPcMdlC/XXklw2MayUUtNEuAOp6grf9lE58wpOSk0g1TqHGpQ355HU/pRWfYHCa0lyXnydoMyM5B8mQJkBTZiz6E/1sg+Tlinqun8evd80PfnKS360naDMjOYBPXr9yYRqzEUa7zUje51PrLtijJyET6TWCyg/8uvw6JLPQ9DWO/27KNEBdZiSvIhkK5OLtUs3HkufUS7iJZJTywa0novgMkSpP8bNL/ITXnRU/LXwGocVvqxnJAUgaf/Qq3nORfXpFT9fu7DdxOx/hUr/75n2lKE78lHtINSHawFzrplfXbFVPOMLPLkhGr4620M2yx+REsr48wM9OSPVV7jm+sntEUYw+8aT+1OAx008Owa6+76d0QpKq6tL0PnIQqKFYVMF0gJ9d6k/1aFk9+eoqXcWJt/2UTkhmvIxyXj27F42c+hO360/UmVFs2yMDuVSjZf++n9IESf1WwmevrpL85KNnfOISPC/LP7O/vv53lyZIZoGZ7ePS6Kdmwpxv4ok+zfL0aKX02sRrpxnJOe+HIDad2Q7NPRKn/4m7SDXLjqcP3iDJ5jLm/RB59n4I86jYNvJr587ZH+EhUotX3y1VZ4kTP+UxUqPDtA4+1rHHYX4end8ZOsxaPjtNn858rxnJOe+H0AKnK7Q0uphGmxnJq0jO/yNsmOyA3Aa5Y7KFMhvkjskWymyQO7aP/AcVXu+Y90NUzQAAAABJRU5ErkJggg=='
-const modal=$('modal'),foes=['萨伯尔兵团长','葛蕾芬','黑桃皇后','萨伯尔','葛蕾芬兵团长','恶灵兽'],lines=[['前方禁止通行！','封锁航道！'],['追得上我吗？','抓紧了！'],['轮到你出牌了。','最后一手！'],['来挑战我吧！','时间快到了！'],['列队，迎战！','全员出击！'],['听见回声了吗？','夜幕降临！']]
+const modal=$('modal'),foes=['萨伯尔兵团长','葛蕾芬','黑桃皇后','萨伯尔','葛蕾芬兵团长','恶灵兽','创世大帝','开元大帝','混沌大帝'],lines=[['前方禁止通行！','封锁航道！'],['追得上我吗？','抓紧了！'],['轮到你出牌了。','最后一手！'],['来挑战我吧！','时间快到了！'],['列队，迎战！','全员出击！'],['听见回声了吗？','夜幕降临！'],['世界是我写下的第一行字。','你也在我的创世之中。'],['万物生命，皆由我启。','光会记住你的名字。'],['善恶与元素，终归混沌。','让一切重归无序吧。']]
 const barks={
  '巴蒂':[
   '队长看起来信心满满嘛！',
@@ -271,6 +271,7 @@ function showBark(who,text){
  el.hidden=false;clearTimeout(barkHide);barkHide=setTimeout(()=>el.hidden=true,3200)
 }
 function partyBark(kind,force=false){
+ if(kind==='start'&&foes[boss]==='恶灵兽'){showBark('我','该死的星际之门，把赛尔号1的精灵全放过来了');return}
  let now=Date.now();if(!force&&now<nextBark)return
  nextBark=now+(kind==='hit'?7000:4000)
  let who,pool
@@ -281,17 +282,17 @@ function partyBark(kind,force=false){
 }
 const key=w=>[...w].sort().join(''),dict=new Map(names.map(n=>[key(n),n])),pick=a=>a[Math.floor(Math.random()*a.length)]
 function mix(a){for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
-let lv,boss,board,sel,health,max,started,total,points,combo,last,words,hints,active,audio,on=true,paused=0,guide=[],best=0,runBest=0,peak,stageWords,pending,available
+let lv,boss,board,sel,health,max,started,total,points,combo,last,words,hints,active,audio,on=true,paused=0,guide=[],best=0,runBest=0,peak,stageWords,pending,available,lastAttr=''
 try{[best,runBest]=JSON.parse(localStorage.getItem('spirit2'))||[0,0]}catch{}
 function beep(freq){if(!on||!window.AudioContext)return;try{audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type='triangle';g.gain.value=.12;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.23)}catch{}}
 function indices(n,ids=board.map((_,i)=>i)){let a=[...ids],used=[];for(let ch of n){let j=a.findIndex(k=>board[k]===ch);if(j<0)return null;used.push(...a.splice(j,1))}return used}
 function update(){available=names.filter(n=>indices(n))}
 function refill(ids){let a=pool().filter(n=>n.length<=ids.length),fresh=a.filter(n=>!words.slice(-12).includes(n)),w=pick(fresh.length?fresh:a);mix(ids).forEach((i,j)=>board[i]=w[j]||pick([...pick(a)]));update()}
 function pool(){return names.slice(0,[100,225,340,420][lv]||names.length).filter(n=>n.length>=2&&n.length<=lv+3)}
-function start(i=0){lv=i;boss=i%foes.length;if(!i){points=0;words=[];peak=0}
-health=max=[90,125,160][i]||Math.min(320,165+i*10);total=Math.max(42000,72000-i*2200);started=last=combo=stageWords=0;active=true;if(!i){hints=5;recovery=0;$('recent').textContent='命中后显示精灵名'}clock=0;quit=false;$('spell').hidden=$('summon').hidden=true;sel=[];guide=[];paused=0
+function start(i=0){lv=i;boss=Math.floor(Math.random()*foes.length);if(!i){points=0;words=[];peak=0}
+health=max=[90,125,160][i]||Math.min(320,165+i*10);total=Math.max(42000,72000-i*2200);started=last=combo=stageWords=0;active=true;if(!i){hints=5;recovery=0;$('recent').textContent='命中后显示精灵名'}clock=0;quit=false;$('spell').hidden=$('summon').hidden=true;sel=[];guide=[];lastAttr='';paused=0
 board=i?mix([...mix(pool().filter(n=>n.length===3)).slice(0,4).join(''),...pick(pool().filter(n=>n.length===4))]):mix([...'拉奥叶笑笑葵休罗斯费德提克冰伊特'])
-update();$('stage').textContent='第 '+(i+1)+' 关';$('boss').textContent=foes[boss];changeWorld(boss?boss-1:4);showLook();$('hint').textContent=i?'任选汉字，不限顺序':'试试「笑笑葵」';$('speech').textContent=lines[boss][0];lowBark=false;partyBark('start',true);$('life').style.width='100%';$('life').style.background='';$('record').textContent=best+' 分 · '+runBest+' 关';render()}
+update();$('stage').textContent='第 '+(i+1)+' 关';$('boss').textContent=foes[boss];changeWorld((boss+4)%places.length);showLook();$('hint').textContent=i?'任选汉字，不限顺序':'试试「笑笑葵」';$('speech').textContent=lines[boss][0];lowBark=false;partyBark('start',true);$('life').style.width='100%';$('life').style.background='';$('record').textContent=best+' 分 · '+runBest+' 关';render()}
 function render(){let w=sel.map(i=>board[i]).join('');pending=Object.hasOwn(dex,w)?w:dict.get(key(w));$('picked').textContent=pending||w||'尚未选字';$('strike').disabled=!pending;$('score').textContent=points+' 分';$('hp').textContent=health+'/'+max;$('bar').style.width=health/max*100+'%';updateTip()
 $('tiles').replaceChildren(...board.map((ch,i)=>{let t=document.createElement('button');t.textContent=ch;t.className=sel.includes(i)?'sel':guide.includes(i)?'lit':'';t.setAttribute('aria-pressed',String(sel.includes(i)));t.onclick=()=>choose(i);return t}))}
 function check(){if(!active||paused)return false;if(!started)return true;const now=Date.now();recharge(now);let fraction=1-(now-started)/total;$('life').style.width=Math.max(0,fraction*100)+'%';if(fraction<.3){$('speech').textContent=lines[boss][1];$('life').style.background='#ff785f';if(!lowBark){lowBark=true;partyBark('low',true)}}if(fraction<=0){finish(false);return false}return true}
@@ -302,14 +303,14 @@ sel.push(i);render()
 if(pending){if(available.some(n=>n.length>sel.length&&contains(n))){$('hint').textContent='可出击，也可继续选字';return}strike()}
 else $('hint').textContent=available.some(contains)?(guide.length?'提示 · '+guide.map(j=>board[j]).join(''):'继续选字'):'不匹配，点亮牌取消'}
 function contains(n){for(let i of sel){if(!n.includes(board[i]))return false;n=n.replace(board[i],'')}return true}
-function strike(){if(!pending||!check())return;let w=pending,now=Date.now();combo=now-last<6000?combo+1:1;peak=Math.max(peak,combo);last=now;let d=w.length*10+Math.min(combo-1,4)*5;health=Math.max(0,health-d);points+=d*10;words.push(w);stageWords++;reveal(w,d);recordPet(w);$('hint').textContent=w+'　'+(combo>1?combo+' 连击！':'命中！');$('hit').textContent='−'+d;$('hit').animate([{opacity:1},{opacity:0,transform:'translateY(-45px)'}],{duration:700,fill:'forwards'});($('skin-enemy').hidden?$('enemy'):$('skin-enemy')).animate([{translate:'0'},{translate:'20px',opacity:.35},{translate:'0'}],300);beep(880);refill(sel);sel=[];guide=[];render();if(stageWords%3===0)partyBark('hit');if(!health)finish(true)}
+function strike(){if(!pending||!check())return;let w=pending,now=Date.now();combo=now-last<6000?combo+1:1;peak=Math.max(peak,combo);last=now;let attr=(dex[w]&&dex[w][1])||'';let same=attr&&lastAttr===attr;let d=w.length*10+Math.min(combo-1,4)*5;if(same)d=Math.round(d*1.5);lastAttr=attr;health=Math.max(0,health-d);points+=d*10;words.push(w);stageWords++;reveal(w,d);recordPet(w);let msg=w+'　'+(combo>1?combo+' 连击！':'命中！');if(same)msg+='　同属性 ×1.5';if(combo%5===0&&health>0){let heal=Math.min(max-health,Math.round(max*.12));if(heal>0){health+=heal;msg+='　回复 +'+heal}};$('hint').textContent=msg;$('hit').textContent='−'+d;$('hit').animate([{opacity:1},{opacity:0,transform:'translateY(-45px)'}],{duration:700,fill:'forwards'});($('skin-enemy').hidden?$('enemy'):$('skin-enemy')).animate([{translate:'0'},{translate:'20px',opacity:.35},{translate:'0'}],300);beep(880);refill(sel);sel=[];guide=[];render();if(stageWords%3===0)partyBark('hit');if(!health)finish(true)}
 $('strike').onclick=strike
 $('undo').onclick=()=>{sel.pop();render();$('hint').textContent=pending?'可出击或继续选字':'任选汉字，不限顺序'}
 $('clear').onclick=()=>{sel=[];guide=[];render();$('hint').textContent='任选汉字，不限顺序'}
 $('shuffle').onclick=()=>{sel=[];guide=[];mix(board);render();$('hint').textContent='已洗牌'}
 $('tip').onclick=()=>{if(!hints||!check())return;if(!started)clock=started=Date.now();hints--;sel=[];let n=pick(available.filter(n=>n.length===Math.max(...available.map(a=>a.length))));guide=indices(n);render();$('hint').textContent='提示 · '+n}
 $('sound').onclick=()=>{on=!on;$('sound').textContent='音效 '+(on?'开':'关');beep(500)}
-$('help').onclick=()=>{paused=Date.now();modal.className='';modal.innerHTML='<h2>守住云岛 · 无尽挑战</h2><p>点第一张牌或使用提示后开战。比如点「葵、笑、笑」也能拼出笑笑葵。再点一次亮牌就能取消。</p><p>拼对自动攻击。如果还能拼成长名字，比如「拉奥」加「叶」，可以继续选字，或按出击立即使用短名字。</p><p>每字 10 点伤害。6 秒内连续命中，每次多加 5 点，最多加 20 点。提示上限 5 次，战斗中每 20 秒恢复 1 次，跨关保留，洗牌不限次数。</p><p>留意我方生命条，耗尽前打败敌人。每关恢复生命，闯关没有上限。</p><small>费德提克使用玩家提供的素材，队员、敌人和场景为原创 · 精灵名取自 BWIKI 与修复服</small><p><button class="gold">返回战斗</button></p>';modal.querySelector('button').onclick=resume;modal.showModal()}
+$('help').onclick=()=>{paused=Date.now();modal.className='';modal.innerHTML='<h2>守住云岛 · 无尽挑战</h2><p>点第一张牌或使用提示后开战。比如点「葵、笑、笑」也能拼出笑笑葵。再点一次亮牌就能取消。</p><p>拼对自动攻击。如果还能拼成长名字，比如「拉奥」加「叶」，可以继续选字，或按出击立即使用短名字。</p><p>每字 10 点伤害。6 秒内连续命中，每次多加 5 点，最多加 20 点。提示上限 5 次，战斗中每 20 秒恢复 1 次，跨关保留，洗牌不限次数。</p><p>连续拼出两个同属性的精灵名，伤害 ×1.5；6 秒内连击 5 次，回复 12% 生命。</p><p>留意我方生命条，耗尽前打败敌人。每关恢复生命，闯关没有上限。</p><small>费德提克使用玩家提供的素材，队员、敌人和场景为原创 · 精灵名取自 BWIKI 与修复服</small><p><button class="gold">返回战斗</button></p>';modal.querySelector('button').onclick=resume;modal.showModal()}
 function resume(){if(started){started+=Date.now()-paused;last+=Date.now()-paused;clock=Date.now()}paused=0;modal.close()}
 modal.oncancel=e=>{e.preventDefault();if(paused)resume()}
 installLanguage();setInterval(check,100)
@@ -389,6 +390,9 @@ const DEFAULT_ART={
  '费德提克':'assets/pet/189.webp',
  '葛蕾芬':'assets/pet/168.gif',
  '恶灵兽':'assets/pet/918.gif',
+ '创世大帝':'assets/pet/788.gif',
+ '开元大帝':'assets/pet/800.gif',
+ '混沌大帝':'assets/pet/804.gif',
  '飞翼氏族':'assets/scenes/660.webp',
  '火幻氏族':'assets/scenes/230.webp',
  '水脉氏族':'assets/scenes/160.webp',
@@ -403,7 +407,7 @@ lines.unshift(['拼出我的名字吧！','时间快到了！'])
 const party=['巴蒂','多罗','我'], roster=[...party,...foes]
 function badge(id){
  const el=$(id),c=el.getContext('2d'),j=id==='enemy'?Math.max(0,boss-1)+3:['mage','scout','hero'].indexOf(id)
- const color=['#ffab49','#68eddd','#8ccaff','#ff6868','#ffbc54','#fe86cc','#cf92ff','#f6824a','#d4a3ff'][j]
+ const color=['#ffab49','#68eddd','#8ccaff','#ff6868','#ffbc54','#fe86cc','#cf92ff','#f6824a','#d4a3ff','#8be0ff','#ffd36a','#c9a7ff'][j%12]
  el.width=el.height=160
  c.clearRect(0,0,160,160)
  function hex(r,fill){c.fillStyle=fill;c.beginPath();for(let i=0;i<6;i++)c.lineTo(80+r*Math.sin(i*Math.PI/3),80-r*Math.cos(i*Math.PI/3));c.fill()}
@@ -453,7 +457,7 @@ function refreshGrid(){
 }
 restoreArt()
 function showLook(){
- let labels={hero:'我',mage:'巴蒂',scout:'多罗',enemy:foes[boss],sky:places[boss?boss-1:4]}
+ let labels={hero:'我',mage:'巴蒂',scout:'多罗',enemy:foes[boss],sky:places[(boss+4)%places.length]}
  for(let [id,name] of Object.entries(labels)){
  let pic=$('skin-'+id),src=look.get(name)||(name==='费德提克'?defaultSummon:null)
  if(id!=='sky')badge(id);pic.hidden=!src;$(id).style.visibility=src?'hidden':'visible'
