@@ -459,7 +459,7 @@ function badge(id){
  c.clearRect(0,0,160,160)
  function hex(r,fill){c.fillStyle=fill;c.beginPath();for(let i=0;i<6;i++)c.lineTo(80+r*Math.sin(i*Math.PI/3),80-r*Math.cos(i*Math.PI/3));c.fill()}
  hex(78,'#15213b');hex(72,color);hex(65,'#253456');hex(54,'#111c36')
- c.fillStyle=color;c.textAlign='center';c.font='bold 65px sans-serif';c.fillText(['✦','◆','★','♜','♞','♠','♛','♟','☾'][j],80,102)
+ c.fillStyle=color;c.textAlign='center';c.font='bold 65px sans-serif';c.fillText(['✦','◆','★','♜','♞','♠','♛','♟','☾'][j%9],80,102)
  c.fillRect(73,23,14,4);c.fillRect(73,133,14,4)
 }
 function localStore(){
