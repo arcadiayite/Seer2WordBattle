@@ -303,14 +303,14 @@ sel.push(i);render()
 if(pending){if(available.some(n=>n.length>sel.length&&contains(n))){$('hint').textContent='可出击，也可继续选字';return}strike()}
 else $('hint').textContent=available.some(contains)?(guide.length?'提示 · '+guide.map(j=>board[j]).join(''):'继续选字'):'不匹配，点亮牌取消'}
 function contains(n){for(let i of sel){if(!n.includes(board[i]))return false;n=n.replace(board[i],'')}return true}
-function strike(){if(!pending||!check())return;let w=pending,now=Date.now();combo=now-last<6000?combo+1:1;peak=Math.max(peak,combo);last=now;let attr=(dex[w]&&dex[w][1])||'';let same=attr&&lastAttr===attr;let d=w.length*10+Math.min(combo-1,4)*5;if(same)d=Math.round(d*1.5);lastAttr=attr;health=Math.max(0,health-d);points+=d*10;words.push(w);stageWords++;reveal(w,d);recordPet(w);let msg=w+'　'+(combo>1?combo+' 连击！':'命中！');if(same)msg+='　同属性 ×1.5';if(combo%5===0&&health>0){let heal=Math.min(max-health,Math.round(max*.12));if(heal>0){health+=heal;msg+='　回复 +'+heal}};$('hint').textContent=msg;$('hit').textContent='−'+d;$('hit').animate([{opacity:1},{opacity:0,transform:'translateY(-45px)'}],{duration:700,fill:'forwards'});($('skin-enemy').hidden?$('enemy'):$('skin-enemy')).animate([{translate:'0'},{translate:'20px',opacity:.35},{translate:'0'}],300);beep(880);refill(sel);sel=[];guide=[];render();if(stageWords%3===0)partyBark('hit');if(!health)finish(true)}
+function strike(){if(!pending||!check())return;let w=pending,now=Date.now();combo=now-last<6000?combo+1:1;peak=Math.max(peak,combo);last=now;let attr=(dex[w]&&dex[w][1])||'';let same=attr&&lastAttr===attr;let d=w.length*10+Math.min(combo-1,4)*5;if(same)d=Math.round(d*1.5);lastAttr=attr;health=Math.max(0,health-d);let gain=100*Math.pow(2,w.length-2)+Math.min(combo-1,4)*20;points+=Math.round(gain);words.push(w);stageWords++;reveal(w,d);recordPet(w);let msg=w+'　'+(combo>1?combo+' 连击！':'命中！');if(same)msg+='　同属性 ×1.5';if(combo%5===0&&health>0){let heal=Math.min(max-health,Math.round(max*.12));if(heal>0){health+=heal;msg+='　回复 +'+heal}};$('hint').textContent=msg;$('hit').textContent='−'+d;$('hit').animate([{opacity:1},{opacity:0,transform:'translateY(-45px)'}],{duration:700,fill:'forwards'});($('skin-enemy').hidden?$('enemy'):$('skin-enemy')).animate([{translate:'0'},{translate:'20px',opacity:.35},{translate:'0'}],300);beep(880);refill(sel);sel=[];guide=[];render();if(stageWords%3===0)partyBark('hit');if(!health)finish(true)}
 $('strike').onclick=strike
 $('undo').onclick=()=>{sel.pop();render();$('hint').textContent=pending?'可出击或继续选字':'任选汉字，不限顺序'}
 $('clear').onclick=()=>{sel=[];guide=[];render();$('hint').textContent='任选汉字，不限顺序'}
 $('shuffle').onclick=()=>{sel=[];guide=[];mix(board);render();$('hint').textContent='已洗牌'}
 $('tip').onclick=()=>{if(!hints||!check())return;if(!started)clock=started=Date.now();hints--;sel=[];let n=pick(available.filter(n=>n.length===Math.max(...available.map(a=>a.length))));guide=indices(n);render();$('hint').textContent='提示 · '+n}
 $('sound').onclick=()=>{on=!on;$('sound').textContent='音效 '+(on?'开':'关');beep(500)}
-$('help').onclick=()=>{paused=Date.now();modal.className='';modal.innerHTML='<h2>守住云岛 · 无尽挑战</h2><p>点第一张牌或使用提示后开战。比如点「葵、笑、笑」也能拼出笑笑葵。再点一次亮牌就能取消。</p><p>拼对自动攻击。如果还能拼成长名字，比如「拉奥」加「叶」，可以继续选字，或按出击立即使用短名字。</p><p>每字 10 点伤害。6 秒内连续命中，每次多加 5 点，最多加 20 点。提示上限 5 次，战斗中每 20 秒恢复 1 次，跨关保留，洗牌不限次数。</p><p>连续拼出两个同属性的精灵名，伤害 ×1.5；6 秒内连击 5 次，回复 12% 生命。</p><p>留意我方生命条，耗尽前打败敌人。每关恢复生命，闯关没有上限。</p><small>费德提克使用玩家提供的素材，队员、敌人和场景为原创 · 精灵名取自 BWIKI 与修复服</small><p><button class="gold">返回战斗</button></p>';modal.querySelector('button').onclick=resume;modal.showModal()}
+$('help').onclick=()=>{paused=Date.now();modal.className='';modal.innerHTML='<h2>守住云岛 · 无尽挑战</h2><p>点第一张牌或使用提示后开战。比如点「葵、笑、笑」也能拼出笑笑葵。再点一次亮牌就能取消。</p><p>拼对自动攻击。如果还能拼成长名字，比如「拉奥」加「叶」，可以继续选字，或按出击立即使用短名字。</p><p>每字 10 点伤害。6 秒内连续命中，每次多加 5 点，最多加 20 点。提示上限 5 次，战斗中每 20 秒恢复 1 次，跨关保留，洗牌不限次数。</p><p>连续拼出两个同属性的精灵名，伤害 ×1.5；6 秒内连击 5 次，回复 12% 生命。</p><p>名字越长得分越高；得分不影响伤害。</p><p>留意我方生命条，耗尽前打败敌人。每关恢复生命，闯关没有上限。</p><small>费德提克使用玩家提供的素材，队员、敌人和场景为原创 · 精灵名取自 BWIKI 与修复服</small><p><button class="gold">返回战斗</button></p>';modal.querySelector('button').onclick=resume;modal.showModal()}
 function resume(){if(started){started+=Date.now()-paused;last+=Date.now()-paused;clock=Date.now()}paused=0;modal.close()}
 modal.oncancel=e=>{e.preventDefault();if(paused)resume()}
 installLanguage();setInterval(check,100)
@@ -401,6 +401,9 @@ const DEFAULT_ART={
  '羽冠之岛':'assets/scenes/730.webp'
 }
 for(const [n,src] of Object.entries(DEFAULT_ART))look.set(n,src)
+const preloadCache=[]
+function preloadArt(){for(const src of new Set(Object.values(DEFAULT_ART))){const im=new Image();im.decoding='async';im.src=src;preloadCache.push(im)}}
+preloadArt()
 
 foes.unshift('费德提克')
 lines.unshift(['拼出我的名字吧！','时间快到了！'])
