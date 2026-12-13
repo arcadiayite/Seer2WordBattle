@@ -206,25 +206,39 @@ function updateTip(){
  if(t.dataset.label!==caption){t.dataset.label=caption;t.textContent=caption}
  t.disabled=!hints;t.style.setProperty('--fill',(hints===5?100:recovery/200)+'%')
 }
-function prefetchArt(n){
- let src=look.get(n)||petArt(n)
- if(!src)return
- const i=petWarmQueue.findIndex(x=>x[0]===src)
- if(i>=0){const [s]=petWarmQueue.splice(i,1)[0];petWarmQueue.unshift([s,'high']);pumpWarm()}
- else preloadImage(src,'high')
+let hitSerial=0
+function artFor(n){return look.get(n)||petArt(n)}
+function prefetchArt(n){return readyArt(artFor(n),'high')}
+function clearHit(){
+ ++hitSerial
+ clearTimeout(flashTimer)
+ $('spell').hidden=$('summon').hidden=true
+ for(const a of $('spell').getAnimations())a.cancel()
 }
 function reveal(w,d){
- let src=look.get(w)||petArt(w)||null
- $('summon').hidden=!src;$('summon').src=src||defaultSummon;$('summon').alt=w
- $('summon').onerror=()=>{$('summon').hidden=true}
+ clearHit()
+ const ticket=hitSerial
+ prefetchArt(w).then(im=>{
+  if(!im||ticket!==hitSerial)return
+  mountArt('summon',im,w)
+ })
  let el=$('spell');el.textContent='✦ '+w+' ✦';el.hidden=false
- clearTimeout(flashTimer);flashTimer=setTimeout(()=>el.hidden=$('summon').hidden=true,1550)
+ flashTimer=setTimeout(clearHit,1550)
  el.animate([{opacity:0,transform:'translate(-50%,18px) scale(.85)'},{opacity:1,transform:'translate(-50%,0) scale(1.06)',offset:.18},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.85},{opacity:0}],{duration:1550,fill:'forwards'})
  $('recent').textContent='最近命中　'+words.slice(-3).join(' · ')
 }
 function passed(){
  modal.className='compact';modal.innerHTML='<small>第 '+(lv+1)+' 关　·　'+foes[boss]+'</small><h2>挑战成功</h2><p>「'+words.at(-1)+'」完成最后一击</p><button class="gold">进入第 '+(lv+2)+' 关　→</button>'
- modal.querySelector('button').onclick=()=>{modal.close();start(lv+1)};modal.showModal()
+ const next=modal.querySelector('button'),stage=lv
+ const ready=preloadLevel(nextBoss,'high')
+ next.onclick=async()=>{
+  if(next.disabled)return
+  next.disabled=true
+  next.textContent='准备下一关…'
+  await Promise.race([ready,new Promise(resolve=>setTimeout(resolve,1400))])
+  if(lv!==stage||!modal.open||!next.isConnected)return
+  modal.close();start(stage+1)
+ };modal.showModal()
 }
 function askQuit(){
  if(!check())return;paused=Date.now();modal.className='compact';modal.innerHTML='<h2>确认认输？</h2><p>本次挑战将结束，结算当前战绩。</p><div class="actions"><button class="gold">继续战斗</button><button>认输结算</button></div>'
@@ -340,11 +354,13 @@ function firstBoard(){
  while(chars.length<16)chars+=randChar(p)
  return {board:mix([...chars.slice(0,16)]),hint:picks[0]||'笑笑葵'}
 }
-function start(i=0){lv=i;boss=i?nextBoss:Math.floor(Math.random()*foes.length);nextBoss=Math.floor(Math.random()*foes.length);if(!i){points=0;words=[];wordTimes=[];peak=0}
+function start(i=0){clearHit();lv=i;boss=i?nextBoss:Math.floor(Math.random()*foes.length);nextBoss=Math.floor(Math.random()*foes.length);if(!i){points=0;words=[];wordTimes=[];peak=0}
 health=max=[90,125,160][i]||Math.min(320,165+i*10);total=Math.max(42000,72000-i*2200);started=last=combo=stageWords=0;active=true;if(!i){hints=5;recovery=0;$('recent').textContent='命中后显示精灵名'}clock=0;quit=false;$('spell').hidden=$('summon').hidden=true;sel=[];guide=[];lastAttr='';paused=0
 let tutorial='笑笑葵';if(i)board=mix([...mix(pool().filter(n=>n.length===3)).slice(0,4).join(''),...pick(pool().filter(n=>n.length===4))]);else{const fb=firstBoard();board=fb.board;tutorial=fb.hint}
-update();$('stage').textContent='第 '+(i+1)+' 关';$('boss').textContent=foes[boss];changeWorld((boss+4)%places.length);showLook();preloadLevel(boss,'auto');preloadLevel(nextBoss,'low');$('hint').textContent=i?'任选汉字，不限顺序':'试试「'+tutorial+'」';$('speech').textContent=lines[boss][0];lowBark=false;partyBark('start',true);$('life').style.width='100%';$('life').style.background='';$('record').textContent=best+' 分 · '+runBest+' 关';render();wordStart=Date.now()}
-function render(){let w=sel.map(i=>board[i]).join('');pending=Object.hasOwn(dex,w)?w:dict.get(key(w));if(pending)prefetchArt(pending);$('picked').textContent=pending||w||'尚未选字';$('strike').disabled=!pending;$('score').textContent=points+' 分';$('hp').textContent=health+'/'+max;$('bar').style.width=health/max*100+'%';updateTip()
+if(!i)prefetchArt(tutorial);preloadLevel(boss,'high');update();$('stage').textContent='第 '+(i+1)+' 关';$('boss').textContent=foes[boss];changeWorld((boss+4)%places.length);showLook();preloadLevel(nextBoss,'auto');$('hint').textContent=i?'任选汉字，不限顺序':'试试「'+tutorial+'」';$('speech').textContent=lines[boss][0];lowBark=false;partyBark('start',true);$('life').style.width='100%';$('life').style.background='';$('record').textContent=best+' 分 · '+runBest+' 关';render();wordStart=Date.now()}
+function render(){let w=sel.map(i=>board[i]).join('');pending=Object.hasOwn(dex,w)?w:dict.get(key(w));if(pending)prefetchArt(pending)
+else if(sel.length){const matches=available.filter(contains);if(matches.length<=3)matches.forEach(prefetchArt)}
+$('picked').textContent=pending||w||'尚未选字';$('strike').disabled=!pending;$('score').textContent=points+' 分';$('hp').textContent=health+'/'+max;$('bar').style.width=health/max*100+'%';updateTip()
 $('tiles').replaceChildren(...board.map((ch,i)=>{let t=document.createElement('button');t.textContent=ch;t.className=sel.includes(i)?'sel':guide.includes(i)?'lit':'';t.setAttribute('aria-pressed',String(sel.includes(i)));t.onclick=()=>choose(i);return t}))}
 function check(){if(!active||paused)return false;if(!started)return true;const now=Date.now();recharge(now);let fraction=1-(now-started)/total;$('life').style.width=Math.max(0,fraction*100)+'%';if(fraction<.3){$('speech').textContent=lines[boss][1];$('life').style.background='#ff785f';if(!lowBark){lowBark=true;partyBark('low',true)}}if(fraction<=0){finish(false);return false}return true}
 function choose(i){if(!check())return;if(!started)clock=started=Date.now();beep(360+sel.length*95)
@@ -359,7 +375,7 @@ $('strike').onclick=strike
 $('undo').onclick=()=>{sel.pop();render();$('hint').textContent=pending?'可出击或继续选字':'任选汉字，不限顺序'}
 $('clear').onclick=()=>{sel=[];guide=[];render();$('hint').textContent='任选汉字，不限顺序'}
 $('shuffle').onclick=()=>{sel=[];guide=[];mix(board);render();$('hint').textContent='已洗牌'}
-$('tip').onclick=()=>{if(!hints||!check())return;if(!started)clock=started=Date.now();hints--;sel=[];let n=pick(available.filter(n=>n.length===Math.max(...available.map(a=>a.length))));guide=indices(n);render();$('hint').textContent='提示 · '+n}
+$('tip').onclick=()=>{if(!hints||!check())return;if(!started)clock=started=Date.now();hints--;sel=[];let n=pick(available.filter(n=>n.length===Math.max(...available.map(a=>a.length))));prefetchArt(n);guide=indices(n);render();$('hint').textContent='提示 · '+n}
 $('sound').onclick=()=>{on=!on;$('sound').textContent='音效 '+(on?'开':'关');beep(500)}
 $('help').onclick=()=>{paused=Date.now();modal.className='';modal.innerHTML='<h2>守住云岛 · 无尽挑战</h2><p>点第一张牌或使用提示后开战。按任意顺序点出精灵名的字即可，再点一次亮牌就能取消。</p><p>拼对的名字会自动点亮图鉴；点下方「点亮图鉴」查看，重复点亮会累计次数。</p><p>拼对自动攻击。如果还能拼成长名字，比如「拉奥」加「叶」，可以继续选字，或按出击立即使用短名字。</p><p>每字 10 点伤害。6 秒内连续命中，每次多加 5 点，最多加 20 点。提示上限 5 次，战斗中每 20 秒恢复 1 次，跨关保留，洗牌不限次数。</p><p>连续拼出两个同属性的精灵名，伤害 ×1.5；6 秒内连击 5 次，回复 12% 生命。</p><p>名字越长得分越高；得分不影响伤害。</p><p>拼出任意收录精灵，它会出现并播放待机动画；首次出现时才加载，之后直接复用。</p><p>留意我方生命条，耗尽前打败敌人。每关恢复生命，闯关没有上限。</p><small>精灵待机动画取自官服战斗资源，按需懒加载；队员、敌人和场景取自官服原素材 · 精灵名取自 BWIKI 与修复服</small><p><button class="gold">返回战斗</button></p>';modal.querySelector('button').onclick=resume;modal.showModal()}
 function resume(){if(paused){let d=Date.now()-paused;if(started){started+=d;last+=d;clock=Date.now()}wordStart+=d}paused=0;modal.close()}
@@ -502,41 +518,62 @@ const DEFAULT_ART={
  '羽冠之岛':'assets/scenes/730.webp'
 }
 for(const [n,src] of Object.entries(DEFAULT_ART))look.set(n,src)
-const preloadCache=[],preloadSeen=new Set(),petWarmQueue=[],petWarmActive=new Set()
-function preloadImage(src,priority='auto'){
- if(!src||preloadSeen.has(src))return
- preloadSeen.add(src)
- const im=new Image();im.decoding='async'
- try{im.fetchPriority=priority}catch{}
- im.src=src;preloadCache.push(im)
+// Keep the decoded Image itself. A visible img can keep painting its old
+// bitmap while a new src is pending, even on a warm HTTP cache.
+const artCache=new Map()
+function readyArt(src,priority='auto'){
+ if(!src)return Promise.resolve(null)
+ const cached=artCache.get(src)
+ if(cached){
+  if(priority==='high'||cached.im.fetchPriority==='low')cached.im.fetchPriority=priority
+  artCache.delete(src);artCache.set(src,cached)
+  return cached.ready
+ }
+ const im=new Image(),entry={im}
+ im.decoding='async';im.fetchPriority=priority
+ artCache.set(src,entry)
+ entry.ready=new Promise(resolve=>{
+  const timeout=setTimeout(()=>done(null),15000)
+  function done(image){
+   clearTimeout(timeout);im.onload=im.onerror=null
+   if(!image&&artCache.get(src)===entry)artCache.delete(src)
+   resolve(image)
+  }
+  im.onerror=()=>done(null)
+  im.onload=async()=>{
+   try{if(im.decode)await im.decode()}catch{}
+   done(im.naturalWidth?im:null)
+  }
+  im.src=src
+ })
+ if(artCache.size>48)artCache.delete(artCache.keys().next().value)
+ return entry.ready
 }
-function enqueueWarm(src,priority='low'){
- if(!src||preloadSeen.has(src))return
- preloadSeen.add(src);petWarmQueue.push([src,priority]);pumpWarm()
+function mountArt(id,im,name){
+ const old=$(id)
+ // Never move a visible opponent into the summon slot.
+ const node=im.isConnected&&im!==old?im.cloneNode(false):im
+ node.id=id;node.alt=name;node.hidden=false
+ if(node!==old)old.replaceWith(node)
 }
+let warmQueue=[],warming=0
 function pumpWarm(){
- while(petWarmActive.size<3&&petWarmQueue.length){
-  const [src,priority]=petWarmQueue.shift(),im=new Image();im.decoding='async'
-  try{im.fetchPriority=priority}catch{}
-  const done=()=>{petWarmActive.delete(im);pumpWarm()}
-  im.onload=im.onerror=done;petWarmActive.add(im);im.src=src;preloadCache.push(im)
+ while(warming<4&&warmQueue.length){
+  const src=warmQueue.shift()
+  if(artCache.has(src))continue
+  warming++
+  readyArt(src,'low').finally(()=>{warming--;pumpWarm()})
  }
 }
 function warmAvailable(){
- if(!available)return
- for(const n of available){const src=look.get(n)||petArt(n);if(src)enqueueWarm(src,'low')}
+ warmQueue=[...new Set(available.map(artFor).filter(Boolean))]
+ pumpWarm()
 }
-function preloadArt(){
- const skip=new Set([...foes,'费德提克'])
- for(const [n,src] of Object.entries(DEFAULT_ART)){
-  if(!skip.has(n))preloadImage(src,'auto')
- }
+function levelPlace(k){return places[(k+4)%places.length]}
+function preloadLevel(k,priority){
+ return Promise.all([foes[k],levelPlace(k)].map(n=>readyArt(look.get(n),priority)))
 }
-preloadArt()
-function preloadLevel(k,priority='auto'){
- for(const src of [look.get(foes[k]),look.get(places[(k+4)%places.length])])preloadImage(src,priority)
-}
-function preloadCurrent(){preloadLevel(boss,'auto')}
+for(const n of ['巴蒂','多罗','我'])readyArt(look.get(n),'high')
 
 foes.unshift('费德提克')
 lines.unshift(['动态清零！','乌鸦……讨厌'])
@@ -592,12 +629,22 @@ function refreshGrid(){
  }
 }
 restoreArt()
+let sceneSerial=0
 function showLook(){
- let labels={hero:'我',mage:'巴蒂',scout:'多罗',enemy:foes[boss],sky:places[(boss+4)%places.length]}
- for(let [id,name] of Object.entries(labels)){
- let pic=$('skin-'+id),src=look.get(name)||(name==='费德提克'?defaultSummon:null)
- if(id!=='sky')badge(id);pic.hidden=!src;$(id).style.visibility=src?'hidden':'visible'
- if(src){pic.onerror=()=>{pic.hidden=true;$(id).style.visibility='visible'};pic.src=src;pic.alt=name}
+ const ticket=++sceneSerial
+ const labels={hero:'我',mage:'巴蒂',scout:'多罗',enemy:foes[boss],sky:levelPlace(boss)}
+ for(const [id,name] of Object.entries(labels)){
+  const key='skin-'+id,old=$(key),src=look.get(name)
+  if(id!=='sky')badge(id)
+  if(src&&old.getAttribute('src')===src&&old.naturalWidth&&old.alt===name){
+   old.hidden=false;$(id).style.visibility='hidden';continue
+  }
+  old.hidden=true;$(id).style.visibility='visible'
+  readyArt(src,'high').then(im=>{
+   if(!im||ticket!==sceneSerial)return
+   mountArt(key,im,name)
+   $(id).style.visibility='hidden'
+  })
  }
 }
 
