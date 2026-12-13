@@ -333,10 +333,17 @@ function refill(ids){
  update()
 }
 function pool(){return names.slice(0,[100,225,340,420][lv]||names.length).filter(n=>n.length>=2&&n.length<=lv+3)}
+function firstBoard(){
+ const p=pool(),threes=p.filter(n=>n.length===3),twos=p.filter(n=>n.length===2)
+ const picks=[...mix(threes.slice()).slice(0,3),...mix(twos.slice()).slice(0,2)]
+ let chars=picks.join('')
+ while(chars.length<16)chars+=randChar(p)
+ return {board:mix([...chars.slice(0,16)]),hint:picks[0]||'笑笑葵'}
+}
 function start(i=0){lv=i;boss=i?nextBoss:Math.floor(Math.random()*foes.length);nextBoss=Math.floor(Math.random()*foes.length);if(!i){points=0;words=[];wordTimes=[];peak=0}
 health=max=[90,125,160][i]||Math.min(320,165+i*10);total=Math.max(42000,72000-i*2200);started=last=combo=stageWords=0;active=true;if(!i){hints=5;recovery=0;$('recent').textContent='命中后显示精灵名'}clock=0;quit=false;$('spell').hidden=$('summon').hidden=true;sel=[];guide=[];lastAttr='';paused=0
-board=i?mix([...mix(pool().filter(n=>n.length===3)).slice(0,4).join(''),...pick(pool().filter(n=>n.length===4))]):mix([...'拉奥叶笑笑葵休罗斯费德提克冰伊特'])
-update();$('stage').textContent='第 '+(i+1)+' 关';$('boss').textContent=foes[boss];changeWorld((boss+4)%places.length);showLook();preloadLevel(boss,'auto');preloadLevel(nextBoss,'low');$('hint').textContent=i?'任选汉字，不限顺序':'试试「笑笑葵」';$('speech').textContent=lines[boss][0];lowBark=false;partyBark('start',true);$('life').style.width='100%';$('life').style.background='';$('record').textContent=best+' 分 · '+runBest+' 关';render();wordStart=Date.now()}
+let tutorial='笑笑葵';if(i)board=mix([...mix(pool().filter(n=>n.length===3)).slice(0,4).join(''),...pick(pool().filter(n=>n.length===4))]);else{const fb=firstBoard();board=fb.board;tutorial=fb.hint}
+update();$('stage').textContent='第 '+(i+1)+' 关';$('boss').textContent=foes[boss];changeWorld((boss+4)%places.length);showLook();preloadLevel(boss,'auto');preloadLevel(nextBoss,'low');$('hint').textContent=i?'任选汉字，不限顺序':'试试「'+tutorial+'」';$('speech').textContent=lines[boss][0];lowBark=false;partyBark('start',true);$('life').style.width='100%';$('life').style.background='';$('record').textContent=best+' 分 · '+runBest+' 关';render();wordStart=Date.now()}
 function render(){let w=sel.map(i=>board[i]).join('');pending=Object.hasOwn(dex,w)?w:dict.get(key(w));if(pending)prefetchArt(pending);$('picked').textContent=pending||w||'尚未选字';$('strike').disabled=!pending;$('score').textContent=points+' 分';$('hp').textContent=health+'/'+max;$('bar').style.width=health/max*100+'%';updateTip()
 $('tiles').replaceChildren(...board.map((ch,i)=>{let t=document.createElement('button');t.textContent=ch;t.className=sel.includes(i)?'sel':guide.includes(i)?'lit':'';t.setAttribute('aria-pressed',String(sel.includes(i)));t.onclick=()=>choose(i);return t}))}
 function check(){if(!active||paused)return false;if(!started)return true;const now=Date.now();recharge(now);let fraction=1-(now-started)/total;$('life').style.width=Math.max(0,fraction*100)+'%';if(fraction<.3){$('speech').textContent=lines[boss][1];$('life').style.background='#ff785f';if(!lowBark){lowBark=true;partyBark('low',true)}}if(fraction<=0){finish(false);return false}return true}
@@ -354,7 +361,7 @@ $('clear').onclick=()=>{sel=[];guide=[];render();$('hint').textContent='任选�
 $('shuffle').onclick=()=>{sel=[];guide=[];mix(board);render();$('hint').textContent='已洗牌'}
 $('tip').onclick=()=>{if(!hints||!check())return;if(!started)clock=started=Date.now();hints--;sel=[];let n=pick(available.filter(n=>n.length===Math.max(...available.map(a=>a.length))));guide=indices(n);render();$('hint').textContent='提示 · '+n}
 $('sound').onclick=()=>{on=!on;$('sound').textContent='音效 '+(on?'开':'关');beep(500)}
-$('help').onclick=()=>{paused=Date.now();modal.className='';modal.innerHTML='<h2>守住云岛 · 无尽挑战</h2><p>点第一张牌或使用提示后开战。比如点「葵、笑、笑」也能拼出笑笑葵。再点一次亮牌就能取消。</p><p>拼对的名字会自动点亮图鉴；点下方「点亮图鉴」查看，重复点亮会累计次数。</p><p>拼对自动攻击。如果还能拼成长名字，比如「拉奥」加「叶」，可以继续选字，或按出击立即使用短名字。</p><p>每字 10 点伤害。6 秒内连续命中，每次多加 5 点，最多加 20 点。提示上限 5 次，战斗中每 20 秒恢复 1 次，跨关保留，洗牌不限次数。</p><p>连续拼出两个同属性的精灵名，伤害 ×1.5；6 秒内连击 5 次，回复 12% 生命。</p><p>名字越长得分越高；得分不影响伤害。</p><p>拼出任意收录精灵，它会出现并播放待机动画；首次出现时才加载，之后直接复用。</p><p>留意我方生命条，耗尽前打败敌人。每关恢复生命，闯关没有上限。</p><small>精灵待机动画取自官服战斗资源，按需懒加载；队员、敌人和场景取自官服原素材 · 精灵名取自 BWIKI 与修复服</small><p><button class="gold">返回战斗</button></p>';modal.querySelector('button').onclick=resume;modal.showModal()}
+$('help').onclick=()=>{paused=Date.now();modal.className='';modal.innerHTML='<h2>守住云岛 · 无尽挑战</h2><p>点第一张牌或使用提示后开战。按任意顺序点出精灵名的字即可，再点一次亮牌就能取消。</p><p>拼对的名字会自动点亮图鉴；点下方「点亮图鉴」查看，重复点亮会累计次数。</p><p>拼对自动攻击。如果还能拼成长名字，比如「拉奥」加「叶」，可以继续选字，或按出击立即使用短名字。</p><p>每字 10 点伤害。6 秒内连续命中，每次多加 5 点，最多加 20 点。提示上限 5 次，战斗中每 20 秒恢复 1 次，跨关保留，洗牌不限次数。</p><p>连续拼出两个同属性的精灵名，伤害 ×1.5；6 秒内连击 5 次，回复 12% 生命。</p><p>名字越长得分越高；得分不影响伤害。</p><p>拼出任意收录精灵，它会出现并播放待机动画；首次出现时才加载，之后直接复用。</p><p>留意我方生命条，耗尽前打败敌人。每关恢复生命，闯关没有上限。</p><small>精灵待机动画取自官服战斗资源，按需懒加载；队员、敌人和场景取自官服原素材 · 精灵名取自 BWIKI 与修复服</small><p><button class="gold">返回战斗</button></p>';modal.querySelector('button').onclick=resume;modal.showModal()}
 function resume(){if(paused){let d=Date.now()-paused;if(started){started+=d;last+=d;clock=Date.now()}wordStart+=d}paused=0;modal.close()}
 modal.oncancel=e=>{e.preventDefault();if(paused)resume()}
 installLanguage();setInterval(check,100)
