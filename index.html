@@ -304,7 +304,7 @@ function partyBark(kind,force=false){
 }
 const key=w=>[...w].sort().join(''),dict=new Map(names.map(n=>[key(n),n])),pick=a=>a[Math.floor(Math.random()*a.length)]
 function mix(a){for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
-let lv,boss,nextBoss=0,board,sel,health,max,started,total,points,combo,last,words,hints,active,audio,on=true,paused=0,guide=[],best=0,runBest=0,peak,stageWords,pending,available,lastAttr=''
+let lv,boss,nextBoss=0,board,sel,health,max,started,total,points,combo,last,words,hints,active,audio,on=true,paused=0,guide=[],best=0,runBest=0,peak,stageWords,pending,available,wordTimes=[],wordStart=0,lastAttr=''
 try{[best,runBest]=JSON.parse(localStorage.getItem('spirit2'))||[0,0]}catch{}
 function beep(freq){if(!on||!window.AudioContext)return;try{audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type='triangle';g.gain.value=.12;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.23)}catch{}}
 function indices(n,ids=board.map((_,i)=>i)){let a=[...ids],used=[];for(let ch of n){let j=a.findIndex(k=>board[k]===ch);if(j<0)return null;used.push(...a.splice(j,1))}return used}
@@ -333,10 +333,10 @@ function refill(ids){
  update()
 }
 function pool(){return names.slice(0,[100,225,340,420][lv]||names.length).filter(n=>n.length>=2&&n.length<=lv+3)}
-function start(i=0){lv=i;boss=i?nextBoss:Math.floor(Math.random()*foes.length);nextBoss=Math.floor(Math.random()*foes.length);if(!i){points=0;words=[];peak=0}
+function start(i=0){lv=i;boss=i?nextBoss:Math.floor(Math.random()*foes.length);nextBoss=Math.floor(Math.random()*foes.length);if(!i){points=0;words=[];wordTimes=[];peak=0}
 health=max=[90,125,160][i]||Math.min(320,165+i*10);total=Math.max(42000,72000-i*2200);started=last=combo=stageWords=0;active=true;if(!i){hints=5;recovery=0;$('recent').textContent='命中后显示精灵名'}clock=0;quit=false;$('spell').hidden=$('summon').hidden=true;sel=[];guide=[];lastAttr='';paused=0
 board=i?mix([...mix(pool().filter(n=>n.length===3)).slice(0,4).join(''),...pick(pool().filter(n=>n.length===4))]):mix([...'拉奥叶笑笑葵休罗斯费德提克冰伊特'])
-update();$('stage').textContent='第 '+(i+1)+' 关';$('boss').textContent=foes[boss];changeWorld((boss+4)%places.length);showLook();preloadLevel(boss,'auto');preloadLevel(nextBoss,'low');$('hint').textContent=i?'任选汉字，不限顺序':'试试「笑笑葵」';$('speech').textContent=lines[boss][0];lowBark=false;partyBark('start',true);$('life').style.width='100%';$('life').style.background='';$('record').textContent=best+' 分 · '+runBest+' 关';render()}
+update();$('stage').textContent='第 '+(i+1)+' 关';$('boss').textContent=foes[boss];changeWorld((boss+4)%places.length);showLook();preloadLevel(boss,'auto');preloadLevel(nextBoss,'low');$('hint').textContent=i?'任选汉字，不限顺序':'试试「笑笑葵」';$('speech').textContent=lines[boss][0];lowBark=false;partyBark('start',true);$('life').style.width='100%';$('life').style.background='';$('record').textContent=best+' 分 · '+runBest+' 关';render();wordStart=Date.now()}
 function render(){let w=sel.map(i=>board[i]).join('');pending=Object.hasOwn(dex,w)?w:dict.get(key(w));if(pending)prefetchArt(pending);$('picked').textContent=pending||w||'尚未选字';$('strike').disabled=!pending;$('score').textContent=points+' 分';$('hp').textContent=health+'/'+max;$('bar').style.width=health/max*100+'%';updateTip()
 $('tiles').replaceChildren(...board.map((ch,i)=>{let t=document.createElement('button');t.textContent=ch;t.className=sel.includes(i)?'sel':guide.includes(i)?'lit':'';t.setAttribute('aria-pressed',String(sel.includes(i)));t.onclick=()=>choose(i);return t}))}
 function check(){if(!active||paused)return false;if(!started)return true;const now=Date.now();recharge(now);let fraction=1-(now-started)/total;$('life').style.width=Math.max(0,fraction*100)+'%';if(fraction<.3){$('speech').textContent=lines[boss][1];$('life').style.background='#ff785f';if(!lowBark){lowBark=true;partyBark('low',true)}}if(fraction<=0){finish(false);return false}return true}
@@ -347,7 +347,7 @@ sel.push(i);render()
 if(pending){if(available.some(n=>n.length>sel.length&&contains(n))){$('hint').textContent='可出击，也可继续选字';return}strike()}
 else $('hint').textContent=available.some(contains)?(guide.length?'提示 · '+guide.map(j=>board[j]).join(''):'继续选字'):'不匹配，点亮牌取消'}
 function contains(n){for(let i of sel){if(!n.includes(board[i]))return false;n=n.replace(board[i],'')}return true}
-function strike(){if(!pending||!check())return;let w=pending,now=Date.now();combo=now-last<6000?combo+1:1;peak=Math.max(peak,combo);last=now;let attr=(dex[w]&&dex[w][1])||'';let same=attr&&lastAttr===attr;let d=w.length*10+Math.min(combo-1,4)*5;if(same)d=Math.round(d*1.5);lastAttr=attr;health=Math.max(0,health-d);let gain=100*Math.pow(2,w.length-2)+Math.min(combo-1,4)*20;points+=Math.round(gain);words.push(w);stageWords++;reveal(w,d);recordPet(w);let msg=w+'　'+(combo>1?combo+' 连击！':'命中！');if(same)msg+='　同属性 ×1.5';if(combo%5===0&&health>0){let heal=Math.min(max-health,Math.round(max*.12));if(heal>0){health+=heal;msg+='　回复 +'+heal}};$('hint').textContent=msg;$('hit').textContent='−'+d;$('hit').animate([{opacity:1},{opacity:0,transform:'translateY(-45px)'}],{duration:700,fill:'forwards'});($('skin-enemy').hidden?$('enemy'):$('skin-enemy')).animate([{translate:'0'},{translate:'20px',opacity:.35},{translate:'0'}],300);beep(880);refill(sel);sel=[];guide=[];render();if(stageWords%3===0)partyBark('hit');if(!health)finish(true)}
+function strike(){if(!pending||!check())return;let w=pending,now=Date.now(),think=Math.max(0,now-wordStart);combo=now-last<6000?combo+1:1;peak=Math.max(peak,combo);last=now;let attr=(dex[w]&&dex[w][1])||'';let same=attr&&lastAttr===attr;let d=w.length*10+Math.min(combo-1,4)*5;if(same)d=Math.round(d*1.5);lastAttr=attr;health=Math.max(0,health-d);let gain=100*Math.pow(2,w.length-2)+Math.min(combo-1,4)*20;points+=Math.round(gain);words.push(w);stageWords++;wordTimes.push({word:w,ms:think});reveal(w,d);recordPet(w);let msg=w+'　'+(combo>1?combo+' 连击！':'命中！');if(same)msg+='　同属性 ×1.5';if(combo%5===0&&health>0){let heal=Math.min(max-health,Math.round(max*.12));if(heal>0){health+=heal;msg+='　回复 +'+heal}};$('hint').textContent=msg;$('hit').textContent='−'+d;$('hit').animate([{opacity:1},{opacity:0,transform:'translateY(-45px)'}],{duration:700,fill:'forwards'});($('skin-enemy').hidden?$('enemy'):$('skin-enemy')).animate([{translate:'0'},{translate:'20px',opacity:.35},{translate:'0'}],300);beep(880);refill(sel);sel=[];guide=[];render();if(stageWords%3===0)partyBark('hit');wordStart=Date.now();if(!health)finish(true)}
 $('strike').onclick=strike
 $('undo').onclick=()=>{sel.pop();render();$('hint').textContent=pending?'可出击或继续选字':'任选汉字，不限顺序'}
 $('clear').onclick=()=>{sel=[];guide=[];render();$('hint').textContent='任选汉字，不限顺序'}
@@ -355,7 +355,7 @@ $('shuffle').onclick=()=>{sel=[];guide=[];mix(board);render();$('hint').textCont
 $('tip').onclick=()=>{if(!hints||!check())return;if(!started)clock=started=Date.now();hints--;sel=[];let n=pick(available.filter(n=>n.length===Math.max(...available.map(a=>a.length))));guide=indices(n);render();$('hint').textContent='提示 · '+n}
 $('sound').onclick=()=>{on=!on;$('sound').textContent='音效 '+(on?'开':'关');beep(500)}
 $('help').onclick=()=>{paused=Date.now();modal.className='';modal.innerHTML='<h2>守住云岛 · 无尽挑战</h2><p>点第一张牌或使用提示后开战。比如点「葵、笑、笑」也能拼出笑笑葵。再点一次亮牌就能取消。</p><p>拼对的名字会自动点亮图鉴；点下方「点亮图鉴」查看，重复点亮会累计次数。</p><p>拼对自动攻击。如果还能拼成长名字，比如「拉奥」加「叶」，可以继续选字，或按出击立即使用短名字。</p><p>每字 10 点伤害。6 秒内连续命中，每次多加 5 点，最多加 20 点。提示上限 5 次，战斗中每 20 秒恢复 1 次，跨关保留，洗牌不限次数。</p><p>连续拼出两个同属性的精灵名，伤害 ×1.5；6 秒内连击 5 次，回复 12% 生命。</p><p>名字越长得分越高；得分不影响伤害。</p><p>拼出任意收录精灵，它会出现并播放待机动画；首次出现时才加载，之后直接复用。</p><p>留意我方生命条，耗尽前打败敌人。每关恢复生命，闯关没有上限。</p><small>精灵待机动画取自官服战斗资源，按需懒加载；队员、敌人和场景取自官服原素材 · 精灵名取自 BWIKI 与修复服</small><p><button class="gold">返回战斗</button></p>';modal.querySelector('button').onclick=resume;modal.showModal()}
-function resume(){if(started){started+=Date.now()-paused;last+=Date.now()-paused;clock=Date.now()}paused=0;modal.close()}
+function resume(){if(paused){let d=Date.now()-paused;if(started){started+=d;last+=d;clock=Date.now()}wordStart+=d}paused=0;modal.close()}
 modal.oncancel=e=>{e.preventDefault();if(paused)resume()}
 installLanguage();setInterval(check,100)
 
@@ -365,6 +365,7 @@ function fitArt(c,id,x,y,w,h){
  c.drawImage(a,x+(w-k*aw)/2,y+h-k*ah,k*aw,k*ah)
 }
 function portrait(id){let im=$('skin-'+id);return im&&!im.hidden&&im.naturalWidth?im:$(id)}
+function slowestWords(){return wordTimes.slice().sort((a,b)=>b.ms-a.ms).slice(0,3).map(x=>x.word)}
 function finish(win){
 active=false;beep(win?1100:90)
 best=Math.max(points,best);runBest=Math.max(runBest,lv+Number(win))
@@ -380,7 +381,7 @@ label('精灵拼字战  /  无尽挑战',400,297,32,'#99dcff')
 label('第 '+(lv+1)+' 关  ·  '+(quit?'主动认输':'惜败于'+foes[boss]),400,374,54,'#ffda65')
 for(let [i,v] of [points,words.length,peak].entries()){let x=152+i*248;rect(x-114,438,228,135,'#253456');label(String(v),x,485,48,'#fff',206);label(['累计得分','精灵名','最高连击'][i],x,542,24,'#c6ddff')}
 label('本关命中 '+stageWords+' 次  ·  点亮 '+collection.size+' / '+names.length,400,619,27,'#8adff4')
-label(stageWords?words.slice(-Math.min(3,stageWords)).join('  ·  '):'下一场，试试用提示找到突破口',400,674,36)
+const slow=slowestWords();label(stageWords?(slow.length?slow.join('  ·  '):words.slice(-Math.min(3,stageWords)).join('  ·  ')):'下一场，试试用提示找到突破口',400,674,36)
 rect(32,725,736,2,'#46547a')
 const hosted=location.protocol.startsWith('http')&&!['localhost','127.0.0.1'].includes(location.hostname)
 const link=url
