@@ -33,7 +33,6 @@ dialog.compact{padding:24px 18px 29px;width:min(355px,92vw)}dialog.compact h2{co
 #skin-sky,#skin-hero,#skin-mage,#skin-enemy{position:absolute;object-fit:contain;pointer-events:none}
 #skin-sky{inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
 #skin-hero,#skin-mage{width:20%;height:65%;bottom:15%;left:16%}
-#skin-hero{animation:float 2.4s ease-in-out infinite}
 #skin-mage{left:2%;height:59%;bottom:18%}
 #skin-enemy{height:69%;width:26%;bottom:12%;right:6%}
 #hero,#mage{transform-origin:bottom;animation:breath 2.6s ease-in-out infinite}
@@ -46,7 +45,7 @@ dialog.compact{padding:24px 18px 29px;width:min(355px,92vw)}dialog.compact h2{co
 #spell{font-size:clamp(15px,2.3vw,24px)}#hit{z-index:2}#summon{z-index:2}
 #tiles button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 @media(max-width:650px){#skin-hero,#skin-mage{width:24%;height:55%}#skin-mage{left:0}#skin-enemy{right:0;width:34%}#tools{margin:9px auto}#tools button{font-size:12px;padding:6px 10px}#spell{bottom:4%}#entries>*{font-size:13px}}
-@media(prefers-reduced-motion:reduce){#hero,#mage,#enemy,#skin-hero{animation:none}}
+@media(prefers-reduced-motion:reduce){#hero,#mage,#enemy{animation:none}}
 @media(min-width:651px) and (max-height:830px){
 main{margin:1.2vh auto;width:min(96%,112vh,970px);min-width:min(96%,680px)}
 header{margin-bottom:10px}h1{font-size:26px}header small{display:none}
@@ -331,12 +330,12 @@ const look=new Map(),aliases={'10_0':'巴蒂','11_0':'多罗','400_0':'我','83_
 const DEFAULT_ART={
  '巴蒂':'assets/npc/10.gif',
  '多罗':'assets/npc/11.gif',
- '我':'assets/npc/400.png',
+ '我':'assets/npc/400.gif',
  '萨伯尔兵团长':'assets/npc/83.gif',
  '葛蕾芬兵团长':'assets/npc/80.gif',
  '黑桃皇后':'assets/npc/315.gif',
  '萨伯尔':'assets/npc/463.gif',
- '费德提克':'assets/npc/189.gif',
+ '费德提克':'assets/pet/189.webp',
  '葛蕾芬':'assets/pet/168.gif',
  '恶灵兽':'assets/pet/918.gif',
  '飞翼氏族':'assets/scenes/660.webp',
