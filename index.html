@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>精灵拼字战 · 约瑟传说</title>
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>精灵拼字战 · 约瑟传说</title><link rel="icon" type="image/png" href="assets/icon.png">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f4f8ff;background:#0e142c radial-gradient(#253051 1px,transparent 1px) 0 0/20px 20px;font:bold 16px system-ui,"Microsoft YaHei",sans-serif}main{width:min(970px,96%);margin:2.5vh auto}header,.row,.hud,.actions{display:flex;align-items:center;justify-content:space-between;gap:9px}header{margin:0 2px 18px}h1{font-size:clamp(22px,4vw,34px);margin:0;letter-spacing:2px;text-shadow:0 4px #393764}h1 span{color:#ffdb61}small{font-size:12px;color:#98add9}button{cursor:pointer;color:inherit;background:#293858;border:2px solid #52688e;border-radius:10px;padding:9px 15px;font:inherit;box-shadow:0 4px #080d22;touch-action:manipulation}button:hover{filter:brightness(1.12)}button:active{transform:translateY(3px)}section{border:3px solid #506393;border-radius:18px;background:#1a2545;overflow:hidden;box-shadow:0 7px #080c20}#battle{position:relative;aspect-ratio:3.25;overflow:hidden;background:#65cafa}canvas{image-rendering:pixelated;position:absolute}#sky{width:100%;height:100%}#mage,#hero{width:13%;bottom:17%;left:8%}#hero{left:21%;width:14%;bottom:14%}#enemy{right:10%;width:21%;bottom:10%;animation:float 2s infinite ease-in-out} @keyframes float{50%{transform:translateY(-6%)}}.hud{position:absolute;inset:5% 3% auto;font-size:15px}.hud>div{width:31%;background:#111935ec;border:2px solid #758cca;border-radius:9px;padding:6px 10px}.hud strong{color:#ffe582;background:#151d3c;padding:6px 14px;border-radius:20px}i{display:block;background:#070e23;height:10px;border-radius:4px;overflow:hidden;margin-top:5px}em{display:block;height:100%;background:#49ebae;transition:width .25s}#bar{background:#ff576c}#speech{position:absolute;top:39%;right:32%;background:#fff9e3;color:#262039;padding:8px 13px;border:2px solid;border-radius:12px 12px 0 12px;font-size:14px}
 #panel{padding:14px 4% 21px;border-top:4px solid #10152d}#hint{color:#ffd96a;font-size:16px}#picked{color:#89eaff;font-size:21px;letter-spacing:3px}#tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:13px;margin:16px 0 21px}#tiles button{background:linear-gradient(#fffbea,#ffedbc);color:#372b42;font-size:clamp(25px,4vw,37px);border:3px solid #ffcf74;box-shadow:0 5px #ab653b,0 8px #0c1229;padding:6px 0;min-height:56px}#tiles .sel{background:#80edff;border-color:white;box-shadow:0 5px #358cb5;transform:translateY(3px)}#tiles .lit{outline:3px solid #4befff;outline-offset:2px}.actions{justify-content:center}.gold{background:#ffce54;color:#392c3e;border-color:#ffe79a;box-shadow:0 4px #b66b32}footer{text-align:center;font-size:13px;color:#a2b6dc;margin:19px 0}a{color:inherit}dialog{background:#202e50;color:white;border:3px solid #667eab;border-radius:18px;text-align:center;max-width:94%;width:430px;line-height:1.7}dialog::backdrop{background:#060c25b8}dialog img{max-width:100%;max-height:67vh}#hit{position:absolute;right:18%;top:32%;font-size:36px;color:#ffdc47;-webkit-text-stroke:1px #53204c;pointer-events:none}#stage{color:#ffe47e}
@@ -327,6 +327,25 @@ function book(){
 }
 $('book').onclick=book;updateCount()
 const look=new Map(),aliases={'10_0':'巴蒂','11_0':'多罗','400_0':'我','83_0':'萨伯尔兵团长','80_0':'葛蕾芬兵团长','315_0':'黑桃皇后','463_0':'萨伯尔','小赛尔':'我','我方1':'我','我方2':'巴蒂'}
+const DEFAULT_ART={
+ '巴蒂':'assets/npc/10.gif',
+ '多罗':'assets/npc/11.gif',
+ '我':'assets/npc/400.gif',
+ '萨伯尔兵团长':'assets/npc/83.gif',
+ '葛蕾芬兵团长':'assets/npc/80.gif',
+ '黑桃皇后':'assets/npc/315.gif',
+ '萨伯尔':'assets/npc/463.gif',
+ '费德提克':'assets/npc/189.gif',
+ '葛蕾芬':'assets/pet/168.gif',
+ '恶灵兽':'assets/pet/918.gif',
+ '飞翼氏族':'assets/scenes/660.webp',
+ '火幻氏族':'assets/scenes/230.webp',
+ '水脉氏族':'assets/scenes/160.webp',
+ '雷电峡谷':'assets/scenes/890.webp',
+ '草目氏族':'assets/scenes/90.webp',
+ '落日群岛':'assets/scenes/730.webp'
+}
+for(const [n,src] of Object.entries(DEFAULT_ART))look.set(n,src)
 
 foes.unshift('费德提克')
 lines.unshift(['拼出我的名字吧！','时间快到了！'])
