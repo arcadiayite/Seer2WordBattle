@@ -208,7 +208,10 @@ function updateTip(){
 }
 function prefetchArt(n){
  let src=look.get(n)||petArt(n)
- if(src)preloadImage(src,'high')
+ if(!src)return
+ const i=petWarmQueue.findIndex(x=>x[0]===src)
+ if(i>=0){const [s]=petWarmQueue.splice(i,1)[0];petWarmQueue.unshift([s,'high']);pumpWarm()}
+ else preloadImage(src,'high')
 }
 function reveal(w,d){
  let src=look.get(w)||petArt(w)||null
