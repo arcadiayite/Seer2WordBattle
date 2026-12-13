@@ -248,7 +248,7 @@ function installLanguage(){
 
 </script><script>
 const $=id=>document.getElementById(id),url='https://arcadiayite.github.io/Seer2WordBattle/',qr=new Image();qr.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUgAAAFIAQAAAAAab1qeAAACRElEQVR4nO1b227sMAicQf3/X+aImzenT06kKqaFB2+yGWnxdAwYp1RsmuwCMcgdky2U2SB3TLZQZoPcMdlC/XXklw2MayUUtNEuAOp6grf9lE58wpOSk0g1TqHGpQ355HU/pRWfYHCa0lyXnydoMyM5B8mQJkBTZiz6E/1sg+Tlinqun8evd80PfnKS360naDMjOYBPXr9yYRqzEUa7zUje51PrLtijJyET6TWCyg/8uvw6JLPQ9DWO/27KNEBdZiSvIhkK5OLtUs3HkufUS7iJZJTywa0novgMkSpP8bNL/ITXnRU/LXwGocVvqxnJAUgaf/Qq3nORfXpFT9fu7DdxOx/hUr/75n2lKE78lHtINSHawFzrplfXbFVPOMLPLkhGr4620M2yx+REsr48wM9OSPVV7jm+sntEUYw+8aT+1OAx008Owa6+76d0QpKq6tL0PnIQqKFYVMF0gJ9d6k/1aFk9+eoqXcWJt/2UTkhmvIxyXj27F42c+hO360/UmVFs2yMDuVSjZf++n9IESf1WwmevrpL85KNnfOISPC/LP7O/vv53lyZIZoGZ7ePS6Kdmwpxv4ok+zfL0aKX02sRrpxnJOe+HIDad2Q7NPRKn/4m7SDXLjqcP3iDJ5jLm/RB59n4I86jYNvJr587ZH+EhUotX3y1VZ4kTP+UxUqPDtA4+1rHHYX4end8ZOsxaPjtNn858rxnJOe+H0AKnK7Q0uphGmxnJq0jO/yNsmOyA3Aa5Y7KFMhvkjskWymyQO7aP/AcVXu+Y90NUzQAAAABJRU5ErkJggg=='
-const modal=$('modal'),foes=['萨伯尔兵团长','葛蕾芬','黑桃皇后','萨伯尔','葛蕾芬兵团长','恶灵兽','创世大帝','开元大帝','混沌大帝'],lines=[['前方禁止通行！','封锁航道！'],['追得上我吗？','抓紧了！'],['轮到你出牌了。','最后一手！'],['来挑战我吧！','时间快到了！'],['列队，迎战！','全员出击！'],['听见回声了吗？','夜幕降临！'],['世界是我写下的第一行字。','你也在我的创世之中。'],['万物生命，皆由我启。','光会记住你的名字。'],['善恶与元素，终归混沌。','让一切重归无序吧。']]
+const modal=$('modal'),foes=['萨伯尔兵团长','葛蕾芬','黑桃皇后','萨伯尔','葛蕾芬兵团长','恶灵兽','创世大帝','开元大帝','混沌大帝','斯坦因','洛克','舒尔','钓鱼大师','汪总管','神爪集团老板'],lines=[['前方禁止通行！','封锁航道！'],['追得上我吗？','抓紧了！'],['轮到你出牌了。','最后一手！'],['来挑战我吧！','时间快到了！'],['列队，迎战！','全员出击！'],['听见回声了吗？','夜幕降临！'],['世界是我写下的第一行字。','你也在我的创世之中。'],['万物生命，皆由我启。','光会记住你的名字。'],['善恶与元素，终归混沌。','让一切重归无序吧。'],['桀桀桀','这就是传说中的星际使者吗'],['忘记阿卡迪亚吧，来洛克王国世界','忘记阿卡迪亚吧，来洛克王国世界'],['鸡有鸡味','我生日杀只洛基怎么了？'],['约瑟海为什么不能钓鱼','你怎么知道我钓了一只超大的冰川豚'],['是新的女年费还不够爽吗？','是新的女年费还不够爽吗？'],['I\'m international citizen.','在沙爪是沙爪人，在地月也是沙爪人；臭地月的来沙爪要饭了。']]
 const barks={
  '巴蒂':[
   '队长看起来信心满满嘛！',
@@ -425,6 +425,12 @@ const DEFAULT_ART={
  '葛蕾芬兵团长':'assets/npc/80.gif',
  '黑桃皇后':'assets/npc/315.gif',
  '萨伯尔':'assets/npc/463.gif',
+ '斯坦因':'assets/npc/106.gif',
+ '洛克':'assets/npc/32.gif',
+ '舒尔':'assets/npc/314.gif',
+ '钓鱼大师':'assets/npc/313.gif',
+ '汪总管':'assets/npc/43.gif',
+ '神爪集团老板':'assets/npc/56.gif',
  '费德提克':'assets/pet/189.webp',
  '葛蕾芬':'assets/pet/168.gif?v=2',
  '恶灵兽':'assets/pet/918.gif?v=2',
