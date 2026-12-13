@@ -310,7 +310,7 @@ function pool(){return names.slice(0,[100,225,340,420][lv]||names.length).filter
 function start(i=0){lv=i;boss=Math.floor(Math.random()*foes.length);if(!i){points=0;words=[];peak=0}
 health=max=[90,125,160][i]||Math.min(320,165+i*10);total=Math.max(42000,72000-i*2200);started=last=combo=stageWords=0;active=true;if(!i){hints=5;recovery=0;$('recent').textContent='命中后显示精灵名'}clock=0;quit=false;$('spell').hidden=$('summon').hidden=true;sel=[];guide=[];lastAttr='';paused=0
 board=i?mix([...mix(pool().filter(n=>n.length===3)).slice(0,4).join(''),...pick(pool().filter(n=>n.length===4))]):mix([...'拉奥叶笑笑葵休罗斯费德提克冰伊特'])
-update();$('stage').textContent='第 '+(i+1)+' 关';$('boss').textContent=foes[boss];changeWorld((boss+4)%places.length);showLook();$('hint').textContent=i?'任选汉字，不限顺序':'试试「笑笑葵」';$('speech').textContent=lines[boss][0];lowBark=false;partyBark('start',true);$('life').style.width='100%';$('life').style.background='';$('record').textContent=best+' 分 · '+runBest+' 关';render()}
+update();$('stage').textContent='第 '+(i+1)+' 关';$('boss').textContent=foes[boss];changeWorld((boss+4)%places.length);showLook();preloadCurrent();$('hint').textContent=i?'任选汉字，不限顺序':'试试「笑笑葵」';$('speech').textContent=lines[boss][0];lowBark=false;partyBark('start',true);$('life').style.width='100%';$('life').style.background='';$('record').textContent=best+' 分 · '+runBest+' 关';render()}
 function render(){let w=sel.map(i=>board[i]).join('');pending=Object.hasOwn(dex,w)?w:dict.get(key(w));if(pending)prefetchArt(pending);$('picked').textContent=pending||w||'尚未选字';$('strike').disabled=!pending;$('score').textContent=points+' 分';$('hp').textContent=health+'/'+max;$('bar').style.width=health/max*100+'%';updateTip()
 $('tiles').replaceChildren(...board.map((ch,i)=>{let t=document.createElement('button');t.textContent=ch;t.className=sel.includes(i)?'sel':guide.includes(i)?'lit':'';t.setAttribute('aria-pressed',String(sel.includes(i)));t.onclick=()=>choose(i);return t}))}
 function check(){if(!active||paused)return false;if(!started)return true;const now=Date.now();recharge(now);let fraction=1-(now-started)/total;$('life').style.width=Math.max(0,fraction*100)+'%';if(fraction<.3){$('speech').textContent=lines[boss][1];$('life').style.background='#ff785f';if(!lowBark){lowBark=true;partyBark('low',true)}}if(fraction<=0){finish(false);return false}return true}
@@ -397,20 +397,22 @@ function book(){
  modal.querySelector('button').onclick=resume
  const grid=$('entries')
  if(!collection.size)grid.textContent='拼出第一个名字，就能在这里看到它。'
+ const codexFlip=new Set(['葛蕾芬','恶灵兽','创世大帝','开元大帝','混沌大帝'])
+ let codexIndex=0
  for(const n of [...collection].reverse()){
  let [id,t,title]=dex[n],count=counts.get(n)||1,a=document.createElement(title?'a':'div')
  a.className='entry';a.style.setProperty('--ink',inks[t]||'#a2acd2')
  if(title){a.href='https://wiki.biligame.com/seer2/'+encodeURIComponent(title);a.target='_blank';a.rel='noopener noreferrer'}
- let art=look.get(n)||(window.PET_ART&&window.PET_ART[n])
+ let art=(window.PET_ART&&window.PET_ART[n])||look.get(n)
  let shownId=id
  if(!shownId&&art){let m=/(\d+)\.gif/.exec(art);if(m)shownId=+m[1]}
- if(art){let img=document.createElement('img');img.src=art;img.alt=n;img.loading='lazy';img.decoding='async';a.append(img)}
+ if(art){let img=document.createElement('img');img.src=art;img.alt=n;img.loading=codexIndex<8?'eager':'lazy';img.decoding='async';if(codexFlip.has(n)&&art.includes('/pets/'))img.style.transform='scaleX(-1)';a.append(img)}
  else{let ph=document.createElement('span');ph.className='noart';ph.textContent='✦';a.append(ph)}
  let meta=document.createElement('span');meta.className='meta'
  let nm=document.createElement('span');nm.className='name';nm.textContent=n+(title?' ↗':'');meta.append(nm)
  let info=document.createElement('small');info.textContent=shownId?'#'+shownId+(t?'　'+t:''):'BWIKI';meta.append(info);a.append(meta)
  if(count>1){let badge=document.createElement('span');badge.className='count';badge.textContent='×'+count;badge.title='点亮 '+count+' 次';a.append(badge)}else a.title='点亮 1 次'
- grid.append(a)
+ grid.append(a);codexIndex++
  }
  modal.showModal()
 }
@@ -446,8 +448,20 @@ const DEFAULT_ART={
 }
 for(const [n,src] of Object.entries(DEFAULT_ART))look.set(n,src)
 const preloadCache=[]
-function preloadArt(){for(const src of new Set(Object.values(DEFAULT_ART))){const im=new Image();im.decoding='async';im.src=src;preloadCache.push(im)}}
+function preloadArt(){
+ const skip=new Set([...foes,'费德提克'])
+ for(const [n,src] of Object.entries(DEFAULT_ART)){
+  if(skip.has(n))continue
+  const im=new Image();im.decoding='async';im.src=src;preloadCache.push(im)
+ }
+}
 preloadArt()
+function preloadCurrent(){
+ for(const src of [look.get(foes[boss]),look.get(places[(boss+4)%places.length])]){
+  if(!src)continue
+  const im=new Image();im.decoding='async';im.src=src;preloadCache.push(im)
+ }
+}
 
 foes.unshift('费德提克')
 lines.unshift(['拼出我的名字吧！','时间快到了！'])
