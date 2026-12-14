@@ -522,7 +522,6 @@ const ACH_DEFS=[
  {id:'combo_20',name:'二十连章',desc:'达成 20 连击',cat:'连击',test:s=>s.maxCombo>=20},
  {id:'word_4',name:'四字成诗',desc:'拼出一个四字精灵名',cat:'连击',test:s=>s.maxWordLen>=4},
  {id:'word_5',name:'五字成章',desc:'拼出一个五字精灵名',cat:'连击',test:s=>s.maxWordLen>=5},
- {id:'word_6',name:'六字长歌',desc:'拼出一个六字精灵名',cat:'连击',test:s=>s.maxWordLen>=6},
  {id:'score_1k',name:'初露锋芒',desc:'单局得分达到 1000',cat:'挑战',test:s=>s.maxScore>=1000},
  {id:'score_5k',name:'云海行吟',desc:'单局得分达到 5000',cat:'挑战',test:s=>s.maxScore>=5000},
  {id:'score_20k',name:'长风万里',desc:'单局得分达到 20000',cat:'挑战',test:s=>s.maxScore>=20000},
@@ -545,6 +544,7 @@ const ACH_DEFS=[
  {id:'types_all',name:'属性博览',desc:'点亮全部属性的精灵',cat:'图鉴',test:()=>{const a=[...new Set(Object.values(dex).map(v=>v[1]).filter(Boolean))];return a.length>0&&a.every(t=>[...collection].some(n=>dex[n]&&dex[n][1]===t))}},
  {id:'main_pets',name:'三主宠',desc:'点亮迪兰、休咻、拉奥',cat:'收集',test:()=>['迪兰','休咻','拉奥'].every(n=>collection.has(n))},
  {id:'warriors',name:'战神联盟',desc:'点亮雷伊、盖亚、卡修斯、布莱克、缪斯',cat:'收集',test:()=>['雷伊','盖亚','卡修斯','布莱克','缪斯'].every(n=>collection.has(n))},
+ {id:'yite_fan',name:'伊特爱好者',desc:'集齐所有伊特',cat:'收集',test:()=>Object.keys(dex).filter(n=>n.includes('伊特')).every(n=>collection.has(n))},
  {id:'boss_5',name:'五方来敌',desc:'击败 5 个不同反派',cat:'挑战',test:s=>s.bossesDefeated.length>=5},
  {id:'boss_10',name:'十方来敌',desc:'击败 10 个不同反派',cat:'挑战',test:s=>s.bossesDefeated.length>=10},
  {id:'boss_all',name:'十六方尽墨',desc:'击败全部反派',cat:'挑战',test:s=>s.bossesDefeated.length>=foes.length},
@@ -553,7 +553,8 @@ const ACH_DEFS=[
  {id:'evil_beast',name:'星际之门',desc:'遭遇恶灵兽',cat:'彩蛋',test:s=>s.bossesSeen.includes('恶灵兽')},
  {id:'fiddlesticks',name:'稻草人之约',desc:'点亮费德提克',cat:'彩蛋',test:()=>collection.has('费德提克')},
  {id:'poet',name:'风之诗',desc:'点亮诗风',cat:'彩蛋',test:()=>collection.has('诗风')},
- {id:'void',name:'空白之页',desc:'点亮寂灭魔神',cat:'彩蛋',test:()=>collection.has('寂灭魔神')}
+ {id:'void',name:'空白之页',desc:'点亮寂灭魔神',cat:'彩蛋',test:()=>collection.has('寂灭魔神')},
+ {id:'dimension',name:'穿越维度',desc:'点亮蒂姆森',cat:'彩蛋',test:()=>collection.has('蒂姆森')}
 ]
 let achToastQueue=[],achToastBusy=false,achBooted=false
 function saveAch(){try{localStorage.setItem(ACH_KEY,JSON.stringify(ACH))}catch{}}
