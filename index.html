@@ -504,13 +504,14 @@ function book(){
  modal.showModal()
 }
 const ACH_KEY='spiritAch'
-const ACH={unlocked:{},stats:{totalHits:0,maxCombo:0,maxWordLen:0,maxScore:0,totalHeals:0,sameAttrHits:0,hintsUsed:0,fastHits:0,deepThink:0,levelsCleared:0,noHintLevels:0,noHintStreak:0,maxNoHintStreak:0,kaigenStreak:0,bossesSeen:[],bossesDefeated:[]}}
+const ACH={unlocked:{},stats:{totalHits:0,maxCombo:0,maxWordLen:0,maxScore:0,totalHeals:0,sameAttrHits:0,hintsUsed:0,fastHits:0,deepThink:0,levelsCleared:0,noHintLevels:0,noHintStreak:0,maxNoHintStreak:0,kaigenStreak:0,kaigenWins:0,bossesSeen:[],bossesDefeated:[]}}
 try{
  const saved=JSON.parse(localStorage.getItem(ACH_KEY)||'{}')
  if(saved.unlocked)ACH.unlocked=saved.unlocked
  if(saved.stats)Object.assign(ACH.stats,saved.stats)
  if(!Array.isArray(ACH.stats.bossesSeen))ACH.stats.bossesSeen=[]
  if(!Array.isArray(ACH.stats.bossesDefeated))ACH.stats.bossesDefeated=[]
+ if(!Number.isFinite(ACH.stats.kaigenWins))ACH.stats.kaigenWins=0
 }catch{}
 const ACH_DEFS=[
  {id:'first_hit',name:'初次落笔',desc:'完成第一次命中',cat:'起点',test:s=>s.totalHits>=1},
@@ -548,7 +549,7 @@ const ACH_DEFS=[
  {id:'boss_10',name:'十方来敌',desc:'击败 10 个不同反派',cat:'挑战',test:s=>s.bossesDefeated.length>=10},
  {id:'boss_all',name:'十六方尽墨',desc:'击败全部反派',cat:'挑战',test:s=>s.bossesDefeated.length>=foes.length},
  {id:'three_emperor',name:'三帝伏诛',desc:'击败创世、开元、混沌三位大帝',cat:'挑战',test:s=>['创世大帝','开元大帝','混沌大帝'].every(n=>s.bossesDefeated.includes(n))},
- {id:'anlushan',name:'安史之乱',desc:'连续击败开元大帝 10 次',cat:'挑战',test:s=>s.kaigenStreak>=10},
+ {id:'anlushan',name:'安史之乱',desc:'累计击败开元大帝 10 次',cat:'挑战',test:s=>s.kaigenWins>=10},
  {id:'evil_beast',name:'星际之门',desc:'遭遇恶灵兽',cat:'彩蛋',test:s=>s.bossesSeen.includes('恶灵兽')},
  {id:'fiddlesticks',name:'稻草人之约',desc:'点亮费德提克',cat:'彩蛋',test:()=>collection.has('费德提克')},
  {id:'poet',name:'风之诗',desc:'点亮诗风',cat:'彩蛋',test:()=>collection.has('诗风')},
@@ -592,7 +593,7 @@ function noteWin(){
  const s=ACH.stats;s.levelsCleared++
  if(levelHints===0){s.noHintLevels++;s.noHintStreak++;s.maxNoHintStreak=Math.max(s.maxNoHintStreak,s.noHintStreak)}else s.noHintStreak=0
  const n=foes[boss];if(!s.bossesDefeated.includes(n))s.bossesDefeated.push(n)
- if(n==='开元大帝')s.kaigenStreak++;else s.kaigenStreak=0
+ if(n==='开元大帝')s.kaigenWins++
  saveAch();checkAch()
 }
 function noteLoss(){ACH.stats.noHintStreak=0;ACH.stats.kaigenStreak=0;saveAch();checkAch()}
