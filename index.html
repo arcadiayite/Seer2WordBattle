@@ -386,7 +386,7 @@ sel.push(i);render()
 if(pending){if(available.some(n=>n.length>sel.length&&contains(n))){$('hint').textContent='可出击，也可继续选字';return}strike()}
 else $('hint').textContent=available.some(contains)?(guide.length?'提示 · '+guide.map(j=>board[j]).join(''):'继续选字'):'不匹配，点亮牌取消'}
 function contains(n){for(let i of sel){if(!n.includes(board[i]))return false;n=n.replace(board[i],'')}return true}
-function strike(){if(!pending||!check())return;let w=pending,now=Date.now(),think=Math.max(0,now-wordStart);combo=now-last<6000?combo+1:1;peak=Math.max(peak,combo);last=now;let attr=(dex[w]&&dex[w][1])||'';let same=attr&&lastAttr===attr;let d=w.length*10+Math.min(combo-1,4)*5;if(same)d=Math.round(d*1.5);lastAttr=attr;health=Math.max(0,health-d);let gain=100*Math.pow(2,w.length-2)+Math.min(combo-1,4)*20;points+=Math.round(gain);words.push(w);stageWords++;wordTimes.push({word:w,ms:think});noteHit(w,think,same);reveal(w,d);recordPet(w);let msg=w+'　'+(combo>1?combo+' 连击！':'命中！');if(same)msg+='　同属性 ×1.5';if(combo%5===0&&health>0){let heal=Math.min(max-health,Math.round(max*.12));if(heal>0){health+=heal;noteHeal();msg+='　回复 +'+heal}};$('hint').textContent=msg;$('hit').textContent='−'+d;$('hit').animate([{opacity:1},{opacity:0,transform:'translateY(-45px)'}],{duration:700,fill:'forwards'});($('skin-enemy').hidden?$('enemy'):$('skin-enemy')).animate([{translate:'0'},{translate:'20px',opacity:.35},{translate:'0'}],300);beep(880);refill(sel);sel=[];guide=[];render();if(stageWords%3===0)partyBark('hit');wordStart=Date.now();if(!health)finish(true)}
+function strike(){if(!pending||!check())return;let w=pending,now=Date.now(),think=Math.max(0,now-wordStart);combo=now-last<6000?combo+1:1;peak=Math.max(peak,combo);last=now;let attr=(dex[w]&&dex[w][1])||'';let same=attr&&lastAttr===attr;let d=w.length*10+Math.min(combo-1,4)*5;if(same)d=Math.round(d*1.5);lastAttr=attr;health=Math.max(0,health-d);let gain=100*Math.pow(2,w.length-2)+Math.min(combo-1,4)*20;points+=Math.round(gain);words.push(w);stageWords++;wordTimes.push({word:w,ms:think});noteHit(w,think,same,Math.round(gain));reveal(w,d);recordPet(w);let msg=w+'　'+(combo>1?combo+' 连击！':'命中！');if(same)msg+='　同属性 ×1.5';if(combo%5===0&&health>0){let heal=Math.min(max-health,Math.round(max*.12));if(heal>0){health+=heal;noteHeal();msg+='　回复 +'+heal}};$('hint').textContent=msg;$('hit').textContent='−'+d;$('hit').animate([{opacity:1},{opacity:0,transform:'translateY(-45px)'}],{duration:700,fill:'forwards'});($('skin-enemy').hidden?$('enemy'):$('skin-enemy')).animate([{translate:'0'},{translate:'20px',opacity:.35},{translate:'0'}],300);beep(880);refill(sel);sel=[];guide=[];render();if(stageWords%3===0)partyBark('hit');wordStart=Date.now();if(!health)finish(true)}
 $('strike').onclick=strike
 $('undo').onclick=()=>{sel.pop();render();$('hint').textContent=pending?'可出击或继续选字':'任选汉字，不限顺序'}
 $('clear').onclick=()=>{sel=[];guide=[];render();$('hint').textContent='任选汉字，不限顺序'}
@@ -504,7 +504,7 @@ function book(){
  modal.showModal()
 }
 const ACH_KEY='spiritAch'
-const ACH={unlocked:{},stats:{totalHits:0,maxCombo:0,maxWordLen:0,maxScore:0,totalHeals:0,sameAttrHits:0,hintsUsed:0,fastHits:0,deepThink:0,levelsCleared:0,noHintLevels:0,noHintStreak:0,maxNoHintStreak:0,kaigenStreak:0,kaigenWins:0,bossesSeen:[],bossesDefeated:[]}}
+const ACH={unlocked:{},stats:{totalHits:0,maxCombo:0,maxWordLen:0,maxScore:0,totalScore:0,totalHeals:0,sameAttrHits:0,hintsUsed:0,fastHits:0,deepThink:0,levelsCleared:0,noHintLevels:0,noHintStreak:0,maxNoHintStreak:0,kaigenStreak:0,kaigenWins:0,bossesSeen:[],bossesDefeated:[]}}
 try{
  const saved=JSON.parse(localStorage.getItem(ACH_KEY)||'{}')
  if(saved.unlocked)ACH.unlocked=saved.unlocked
@@ -512,6 +512,7 @@ try{
  if(!Array.isArray(ACH.stats.bossesSeen))ACH.stats.bossesSeen=[]
  if(!Array.isArray(ACH.stats.bossesDefeated))ACH.stats.bossesDefeated=[]
  if(!Number.isFinite(ACH.stats.kaigenWins))ACH.stats.kaigenWins=0
+ if(!Number.isFinite(ACH.stats.totalScore))ACH.stats.totalScore=0
 }catch{}
 const ACH_DEFS=[
  {id:'first_hit',name:'初次落笔',desc:'完成第一次命中',cat:'起点',test:s=>s.totalHits>=1},
@@ -522,9 +523,9 @@ const ACH_DEFS=[
  {id:'combo_20',name:'二十连章',desc:'达成 20 连击',cat:'连击',test:s=>s.maxCombo>=20},
  {id:'word_4',name:'四字成诗',desc:'拼出一个四字精灵名',cat:'连击',test:s=>s.maxWordLen>=4},
  {id:'word_5',name:'五字成章',desc:'拼出一个五字精灵名',cat:'连击',test:s=>s.maxWordLen>=5},
- {id:'score_1k',name:'初露锋芒',desc:'单局得分达到 1000',cat:'挑战',test:s=>s.maxScore>=1000},
- {id:'score_5k',name:'云海行吟',desc:'单局得分达到 5000',cat:'挑战',test:s=>s.maxScore>=5000},
- {id:'score_20k',name:'长风万里',desc:'单局得分达到 20000',cat:'挑战',test:s=>s.maxScore>=20000},
+ {id:'score_10k',name:'初露锋芒',desc:'累计得分达到 10000',cat:'挑战',test:s=>s.totalScore>=10000},
+ {id:'score_50k',name:'云海行吟',desc:'累计得分达到 50000',cat:'挑战',test:s=>s.totalScore>=50000},
+ {id:'score_100k',name:'长风万里',desc:'累计得分达到 100000',cat:'挑战',test:s=>s.totalScore>=100000},
  {id:'level_1',name:'首战告捷',desc:'通过第 1 关',cat:'挑战',test:s=>s.levelsCleared>=1},
  {id:'level_5',name:'五关连捷',desc:'累计通过 5 关',cat:'挑战',test:s=>s.levelsCleared>=5},
  {id:'level_10',name:'十关风月',desc:'累计通过 10 关',cat:'挑战',test:s=>s.levelsCleared>=10},
@@ -542,12 +543,13 @@ const ACH_DEFS=[
  {id:'codex_all',name:'万象归卷',desc:'点亮全部精灵',cat:'图鉴',test:()=>collection.size>=names.length},
  {id:'star6',name:'六星同辉',desc:'集齐全部六星精灵',cat:'图鉴',test:()=>{const a=Object.keys(window.PET_STAR||{}).filter(n=>window.PET_STAR[n]===6&&dex[n]);return a.length>0&&a.every(n=>collection.has(n))}},
  {id:'types_all',name:'属性博览',desc:'点亮全部属性的精灵',cat:'图鉴',test:()=>{const a=[...new Set(Object.values(dex).map(v=>v[1]).filter(Boolean))];return a.length>0&&a.every(t=>[...collection].some(n=>dex[n]&&dex[n][1]===t))}},
- {id:'main_pets',name:'三主宠',desc:'点亮迪兰、休咻、拉奥',cat:'收集',test:()=>['迪兰','休咻','拉奥'].every(n=>collection.has(n))},
+ {id:'disula',name:'迪休拉之怒',desc:'点亮迪兰特、休罗斯、拉奥叶',cat:'收集',test:()=>['迪兰特','休罗斯','拉奥叶'].every(n=>collection.has(n))},
  {id:'warriors',name:'战神联盟',desc:'点亮雷伊、盖亚、卡修斯、布莱克、缪斯',cat:'收集',test:()=>['雷伊','盖亚','卡修斯','布莱克','缪斯'].every(n=>collection.has(n))},
  {id:'yite_fan',name:'伊特爱好者',desc:'集齐所有伊特',cat:'收集',test:()=>Object.keys(dex).filter(n=>n.includes('伊特')).every(n=>collection.has(n))},
- {id:'boss_5',name:'五方来敌',desc:'击败 5 个不同反派',cat:'挑战',test:s=>s.bossesDefeated.length>=5},
- {id:'boss_10',name:'十方来敌',desc:'击败 10 个不同反派',cat:'挑战',test:s=>s.bossesDefeated.length>=10},
- {id:'boss_all',name:'十六方尽墨',desc:'击败全部反派',cat:'挑战',test:s=>s.bossesDefeated.length>=foes.length},
+ {id:'ninja_king',name:'忍者之王',desc:'集齐所有忍者：初影尼加、绝影、斩灵、涟漪、百魁、风姬',cat:'收集',test:()=>['初影尼加','绝影','斩灵','涟漪','百魁','风姬'].every(n=>collection.has(n))},
+ {id:'boss_5',name:'五方来敌',desc:'击败 5 个不同对手',cat:'挑战',test:s=>s.bossesDefeated.length>=5},
+ {id:'boss_10',name:'十方来敌',desc:'击败 10 个不同对手',cat:'挑战',test:s=>s.bossesDefeated.length>=10},
+ {id:'boss_all',name:'十六方尽墨',desc:'击败全部对手',cat:'挑战',test:s=>s.bossesDefeated.length>=foes.length},
  {id:'three_emperor',name:'三帝伏诛',desc:'击败创世、开元、混沌三位大帝',cat:'挑战',test:s=>['创世大帝','开元大帝','混沌大帝'].every(n=>s.bossesDefeated.includes(n))},
  {id:'anlushan',name:'安史之乱',desc:'累计击败开元大帝 10 次',cat:'挑战',test:s=>s.kaigenWins>=10},
  {id:'evil_beast',name:'星际之门',desc:'遭遇恶灵兽',cat:'彩蛋',test:s=>s.bossesSeen.includes('恶灵兽')},
@@ -556,6 +558,7 @@ const ACH_DEFS=[
  {id:'void',name:'空白之页',desc:'点亮寂灭魔神',cat:'彩蛋',test:()=>collection.has('寂灭魔神')},
  {id:'dimension',name:'穿越维度',desc:'点亮蒂姆森',cat:'彩蛋',test:()=>collection.has('蒂姆森')}
 ]
+for(const id of Object.keys(ACH.unlocked))if(!ACH_DEFS.some(a=>a.id===id))delete ACH.unlocked[id]
 let achToastQueue=[],achToastBusy=false,achBooted=false
 function saveAch(){try{localStorage.setItem(ACH_KEY,JSON.stringify(ACH))}catch{}}
 function updateAchButton(){const b=$('ach');if(b)b.textContent='成就 '+Object.keys(ACH.unlocked).length}
@@ -580,8 +583,8 @@ function checkAch(silent=false){
  }
  if(changed){saveAch();updateAchButton()}
 }
-function noteHit(w,think,same){
- const s=ACH.stats;s.totalHits++;s.maxCombo=Math.max(s.maxCombo,combo);s.maxWordLen=Math.max(s.maxWordLen,w.length);s.maxScore=Math.max(s.maxScore,points)
+function noteHit(w,think,same,gain){
+ const s=ACH.stats;s.totalHits++;s.maxCombo=Math.max(s.maxCombo,combo);s.maxWordLen=Math.max(s.maxWordLen,w.length);s.maxScore=Math.max(s.maxScore,points);s.totalScore+=gain
  if(same)s.sameAttrHits++
  if(think<3000)s.fastHits++
  if(think>30000)s.deepThink++
