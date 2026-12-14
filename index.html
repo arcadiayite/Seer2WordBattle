@@ -566,7 +566,7 @@ function nextAchToast(){
  const a=achToastQueue.shift()
  if(!a){achToastBusy=false;return}
  achToastBusy=true
- const el=$('achToast');el.innerHTML='<b>成就达成</b><strong></strong><small></small>';el.querySelector('strong').textContent=a.name;el.querySelector('small').textContent=a.desc
+ let el=$('achToast');if(!el){el=document.createElement('div');el.id='achToast';document.body.append(el)}el.innerHTML='<b>成就达成</b><strong></strong><small></small>';el.querySelector('strong').textContent=a.name;el.querySelector('small').textContent=a.desc
  el.classList.add('show');setTimeout(()=>{el.classList.remove('show');setTimeout(nextAchToast,320)},2800)
 }
 function checkAch(silent=false){
